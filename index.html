@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibe Starter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700&family=Comfortaa:wght@500;700&family=Nunito:wght@400;700;800&family=Rubik:wght@400;600;700&family=Montserrat:wght@500;700&family=Lora:wght@500;700&family=Russo+One&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a club tool for teen girls — playful, nerdy, clear; three languages.
+   IDEA: a 2000s computer desktop — glyph-rain boot screen, retro OS windows, a chunky flip-era phone, pixel cursor.
+   PICTURE: the hero glyph rain behind a pixel logo, and a live phone that repaints in the chosen palette.
+   COLOUR and TYPE: night navy ground with neon green, electric blue, acid yellow and hot pink title bars; Press Start 2P logo, JetBrains Mono labels, Inter body.
+   LAYOUT: boot hero, then windows: controls left, phone right; tools below in a grid; stacked on phones. */
+:root{color-scheme:dark;--bg:#07081a;--win:#0f1233;--win2:#151a45;--ink:#eef0ff;--mute:#a3a9dc;--edge:#2a3170;
+--g:#3dff7a;--b:#3d4dff;--y:#a8b4ff;--p:#ff4fd8;--silver:#c9cbd6;--dark:#0a0b1e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(rgba(120,130,255,.12) 1px,transparent 1.2px),radial-gradient(60vw 40vw at 100% 30%,rgba(61,77,255,.22),transparent 70%),radial-gradient(50vw 40vw at 0% 80%,rgba(255,79,216,.14),transparent 70%);background-size:6px 6px,auto,auto;background-attachment:fixed}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);z-index:50}
+button,input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:"JetBrains Mono",monospace}
+/* hero */
+.hero{position:relative;min-height:clamp(420px,62vh,560px);display:grid;place-items:center;overflow:hidden;border-bottom:3px solid var(--b);padding:70px max(5vw,16px) 50px}
+#rain{position:absolute;inset:0;width:100%;height:100%;opacity:.75}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(7,8,26,.92) 0 32%,rgba(7,8,26,.35) 70%,transparent);pointer-events:none}
+.langs{position:absolute;top:14px;right:max(5vw,16px);display:flex;gap:6px;z-index:3}
+.hc{position:relative;z-index:2;text-align:center;max-width:780px}
+.kicker{font:700 13px "JetBrains Mono",monospace;color:var(--y);letter-spacing:.04em;margin:0 0 18px}
+.logo{display:inline-block;position:relative;margin:0 0 20px;padding:18px 22px;font:400 clamp(24px,6vw,58px)/1.15 "Press Start 2P",monospace;color:var(--g);
+text-shadow:0 0 6px rgba(61,255,122,.9),0 0 22px rgba(61,255,122,.55),4px 4px 0 var(--b)}
+.tag{margin:0 auto 24px;max-width:58ch;font-size:17px;color:#dfe2ff}
+.dialog{display:inline-grid;gap:6px;text-align:left;border:3px solid var(--b);background:rgba(7,8,26,.85);padding:12px 16px;font:700 15px "JetBrains Mono",monospace}
+.dialog .who{color:var(--y);margin-bottom:4px}
+.opt{appearance:none;border:0;background:transparent;text-align:left;cursor:pointer;padding:6px 10px;min-height:40px;color:var(--ink)}
+.opt::before{content:"▶ ";color:var(--b)}
+.opt:hover,.opt:focus-visible{background:var(--ink);color:var(--dark);outline:none}
+.opt:hover::before,.opt:focus-visible::before{color:var(--p)}
+.cursor{position:absolute;z-index:2;width:44px;right:12%;bottom:16%;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.6));animation:bob 3s ease-in-out infinite}
+.rings{position:absolute;z-index:1;right:4%;bottom:2%;width:220px;height:220px;opacity:.7;pointer-events:none}
+@keyframes bob{50%{transform:translate(-8px,-8px)}}
+/* retro buttons */
+.rb{appearance:none;cursor:pointer;min-height:44px;padding:8px 16px;background:var(--silver);color:#0a0b1e;font:700 15px "JetBrains Mono",monospace;border:3px solid;border-color:#fff #4b4e63 #4b4e63 #fff;box-shadow:2px 2px 0 #000}
+.rb:active,.rb[aria-pressed=true]{border-color:#4b4e63 #fff #fff #4b4e63;box-shadow:none;transform:translate(1px,1px)}
+.rb.go{background:var(--g)}.rb.pk{background:var(--p)}.rb.yl{background:var(--g)}.rb.bl{background:var(--b);color:#fff}
+.rb.sm{min-height:36px;padding:4px 10px;font-size:13px}
+.langs .rb[aria-pressed=true]{background:var(--g)}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+/* windows */
+.desk{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;align-items:start}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px;align-items:start}
+.col{display:grid;gap:22px}
+.win{background:var(--win);border:3px solid var(--edge);box-shadow:6px 6px 0 #000}
+.tb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 6px 12px;font:800 14px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.02em;background:var(--ac,var(--b));color:var(--tc,#fff)}
+.tb b{font-weight:800}
+.tb .ctl{display:flex;gap:4px;flex:none}
+.tb .ctl i{display:grid;place-items:center;width:20px;height:18px;background:var(--silver);color:#000;font:700 11px "JetBrains Mono",monospace;font-style:normal;border:2px solid;border-color:#fff #4b4e63 #4b4e63 #fff}
+.w-g{--ac:var(--g);--tc:#06210f}.w-y{--ac:var(--y);--tc:#0b1040}.w-p{--ac:var(--p);--tc:#2b0524}.w-b{--ac:var(--b);--tc:#fff}
+.wb{padding:clamp(16px,2vw,22px)}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.sub{font:800 13px "JetBrains Mono",monospace;text-transform:uppercase;color:var(--y);margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;cursor:pointer;min-height:42px;padding:7px 13px;background:var(--win2);color:var(--ink);font:600 14.5px Inter,sans-serif;border:2px solid var(--edge);transition:transform .12s}
+.chip:hover{border-color:var(--g);transform:translateY(-1px)}
+.chip[aria-pressed=true]{background:var(--g);color:#06210f;border-color:var(--g);box-shadow:3px 3px 0 var(--b)}
+#moods .chip[aria-pressed=true]{background:var(--p);border-color:var(--p);color:#2b0524;box-shadow:3px 3px 0 var(--b)}
+#levels .chip[aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff;box-shadow:3px 3px 0 var(--g)}
+.field{width:100%;min-height:46px;padding:10px 12px;background:var(--dark);border:2px solid var(--edge);font-size:16px}
+.field:focus{border-color:var(--g);outline:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+/* phone */
+.stage{position:sticky;top:16px}
+.pbox{position:relative;display:grid;place-items:center;padding:26px 16px;background:repeating-linear-gradient(45deg,#11163f 0 10px,#0d1236 10px 20px);overflow:hidden}
+.pbox svg.rg{position:absolute;inset:auto auto -40px -40px;width:240px;height:240px;opacity:.55}
+.phone{position:relative;width:min(270px,100%);padding:22px 14px 26px;border-radius:38px 38px 46px 46px;background:linear-gradient(160deg,#4a5cff,#2331b8 55%,#18207e);border:3px solid #0a0b1e;box-shadow:8px 8px 0 #000,inset 0 3px 0 rgba(255,255,255,.35)}
+.phone .spk{width:56px;height:8px;margin:0 auto 12px;border-radius:8px;background:#0a0b1e;box-shadow:inset 0 2px 0 rgba(255,255,255,.2)}
+.bezel{padding:8px;border-radius:18px;background:linear-gradient(180deg,#e6e8f2,#a9adc2);border:2px solid #0a0b1e}
+.screen{aspect-ratio:9/14;border-radius:10px;overflow:hidden;background:var(--a-bg);color:var(--a-ink);font-family:var(--a-body);display:flex;flex-direction:column;transition:background .3s,color .3s}
+.bar{display:flex;justify-content:space-between;font:600 10px system-ui;padding:7px 12px 2px;opacity:.7}
+.appHead{padding:8px 12px 10px}
+.appHead small{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--a-acc);color:var(--a-accInk);font:700 10px var(--a-body);padding:2px 8px;border-radius:999px;margin-bottom:6px}
+.appHead b{display:block;font-family:var(--a-head);font-size:var(--a-hsize);line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+.appHead p{margin:4px 0 0;font-size:11px;line-height:1.35;opacity:.8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cards{padding:0 10px;display:grid;gap:6px;flex:1;align-content:start}
+.ac{background:var(--a-surf);border-radius:10px;padding:7px 9px;display:flex;gap:8px;align-items:center;font-size:11px;line-height:1.25;box-shadow:0 3px 8px -6px rgba(0,0,0,.5)}
+.ac i{flex:none;width:20px;height:20px;border-radius:6px;background:var(--a-pri)}
+.ac:nth-child(2) i{background:var(--a-acc)}
+.cta{margin:8px 10px 12px;background:var(--a-pri);color:var(--a-priInk);text-align:center;font:700 12px var(--a-body);padding:9px;border-radius:10px}
+
+.ac i{font-style:normal;display:grid;place-items:center}
+.screen[data-st=minimal] .appHead small{background:none;color:var(--a-pri);padding:0;font-weight:600}
+.screen[data-st=minimal] .cards{padding:0 14px;gap:8px}
+.screen[data-st=minimal] .ac{background:var(--a-bg);box-shadow:none;border:1px solid color-mix(in srgb,var(--a-ink) 14%,transparent);border-radius:6px}
+.screen[data-st=minimal] .ac i{width:6px;height:6px;border-radius:50%}
+.screen[data-st=minimal] .cta{background:none;color:var(--a-pri);border:1.5px solid var(--a-pri);border-radius:6px}
+.screen[data-st=y2k]{background:linear-gradient(165deg,var(--a-bg) 30%,color-mix(in srgb,var(--a-acc) 30%,var(--a-bg)))}
+.screen[data-st=y2k] .appHead b::after{content:" ✦";color:var(--a-pri)}
+.screen[data-st=y2k] .ac{border-radius:999px;border:1.5px solid #fff;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 60%),var(--a-surf);box-shadow:0 5px 12px -6px color-mix(in srgb,var(--a-pri) 70%,transparent)}
+.screen[data-st=y2k] .ac i{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--a-pri) 50%)}
+.screen[data-st=y2k] .cta{border-radius:999px;border:2px solid #fff;background:linear-gradient(180deg,color-mix(in srgb,var(--a-pri) 55%,#fff) 0,var(--a-pri) 50%,color-mix(in srgb,var(--a-pri) 80%,#000) 100%)}
+.screen[data-st=cyber]{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
+.screen[data-st=cyber] .appHead b{text-shadow:0 0 8px var(--a-pri)}
+.screen[data-st=cyber] .appHead small{border-radius:0}
+.screen[data-st=cyber] .ac{border-radius:0;background:transparent;border:1px solid var(--a-pri);box-shadow:0 0 8px color-mix(in srgb,var(--a-pri) 45%,transparent);font-family:"JetBrains Mono",monospace}
+.screen[data-st=cyber] .ac i{width:auto;height:auto;background:none;color:var(--a-pri)}
+.screen[data-st=cyber] .ac i::before{content:">_"}
+.screen[data-st=cyber] .cta{border-radius:0;background:transparent;color:var(--a-pri);border:1px solid var(--a-pri);box-shadow:0 0 14px color-mix(in srgb,var(--a-pri) 60%,transparent),inset 0 0 10px color-mix(in srgb,var(--a-pri) 30%,transparent)}
+.screen[data-st=calm] .ac{border-radius:16px;padding:10px;box-shadow:0 8px 18px -12px rgba(0,0,0,.4)}
+.screen[data-st=calm] .ac i{border-radius:50%;opacity:.8}
+.screen[data-st=calm] .cta{border-radius:16px}
+.screen[data-st=bright] .appHead small{border:2px solid #111}
+.screen[data-st=bright] .ac{border:2px solid #111;border-radius:8px;box-shadow:3px 3px 0 #111}
+.screen[data-st=bright] .ac i{border:2px solid #111;border-radius:4px}
+.screen[data-st=bright] .cta{border:2px solid #111;border-radius:8px;box-shadow:3px 3px 0 #111}
+.screen[data-st=cute] .appHead b::after{content:" ♡";color:var(--a-pri)}
+.screen[data-st=cute] .ac{border-radius:22px;border:2px dotted var(--a-pri);box-shadow:none}
+.screen[data-st=cute] .ac i{background:none;color:var(--a-pri);font-size:16px}
+.screen[data-st=cute] .ac i::before{content:"♡"}
+.screen[data-st=cute] .cta{border-radius:999px}
+.screen[data-st=dark]{background:radial-gradient(circle at 80% 10%,color-mix(in srgb,var(--a-pri) 30%,transparent),transparent 55%),var(--a-bg)}
+.screen[data-st=dark] .ac{background:color-mix(in srgb,var(--a-surf) 70%,transparent);border:1px solid color-mix(in srgb,var(--a-ink) 16%,transparent);border-radius:12px}
+.screen[data-st=dark] .cta{background:linear-gradient(90deg,var(--a-pri),var(--a-acc));box-shadow:0 0 18px color-mix(in srgb,var(--a-pri) 60%,transparent)}
+.screen[data-st=nature]{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.018) 0 2px,transparent 2px 5px)}
+.screen[data-st=nature] .ac{border-radius:4px 16px;box-shadow:none;border:1px solid color-mix(in srgb,var(--a-pri) 30%,transparent)}
+.screen[data-st=nature] .ac i{border-radius:0 12px 0 12px}
+.screen[data-st=nature] .cta{border-radius:4px 18px}
+.screen[data-st=retro] .appHead{background:linear-gradient(var(--a-pri),var(--a-pri)) 0 calc(100% - 10px)/100% 4px no-repeat,linear-gradient(var(--a-acc),var(--a-acc)) 0 calc(100% - 3px)/100% 4px no-repeat;padding-bottom:20px}
+.screen[data-st=retro] .ac{border:3px double var(--a-ink);border-radius:10px;box-shadow:none}
+.screen[data-st=retro] .cta{border-radius:10px;border:3px double var(--a-bg);box-shadow:0 0 0 2px var(--a-pri)}
+.screen[data-st=pixel] .appHead small{border-radius:0}
+.screen[data-st=pixel] .ac{border-radius:0;border:3px solid var(--a-ink);box-shadow:3px 3px 0 var(--a-pri)}
+.screen[data-st=pixel] .ac i{border-radius:0}
+.screen[data-st=pixel] .cta{border-radius:0;border:3px solid var(--a-ink);box-shadow:3px 3px 0 var(--a-ink)}
+.screen[data-st=strict] .appHead small{background:none;color:var(--a-ink);opacity:.6;text-transform:uppercase;letter-spacing:.08em;padding:0;border-radius:0}
+.screen[data-st=strict] .cards{gap:0;padding:0 14px}
+.screen[data-st=strict] .ac{border-radius:0;background:transparent;box-shadow:none;border-bottom:1px solid color-mix(in srgb,var(--a-ink) 18%,transparent);padding:9px 2px}
+.screen[data-st=strict] .ac i{width:3px;height:16px;border-radius:0}
+.screen[data-st=strict] .cta{border-radius:2px}
+
+.screen[data-st=artrock]{background-image:radial-gradient(rgba(0,0,0,.09) 1px,transparent 1.3px),repeating-linear-gradient(0deg,rgba(0,0,0,.035) 0 1px,transparent 1px 4px);background-size:3px 3px,auto}
+.screen[data-st=artrock] .appHead b{text-transform:uppercase;letter-spacing:-.02em;text-shadow:2px 0 0 color-mix(in srgb,var(--a-acc) 80%,transparent),-2px 0 0 rgba(40,90,200,.55)}
+.screen[data-st=artrock] .appHead small{border-radius:0;background:var(--a-ink);color:var(--a-bg);transform:rotate(-2deg)}
+.screen[data-st=artrock] .ac{border-radius:0;box-shadow:none;border:1px solid var(--a-ink);clip-path:polygon(0 4%,6% 0,40% 3%,72% 0,100% 5%,98% 48%,100% 96%,62% 100%,30% 97%,3% 100%,0 55%)}
+.screen[data-st=artrock] .ac:nth-child(1){transform:rotate(-1.2deg)}.screen[data-st=artrock] .ac:nth-child(2){transform:rotate(.8deg) translateX(4px)}.screen[data-st=artrock] .ac:nth-child(3){transform:rotate(-.5deg)}
+.screen[data-st=artrock] .ac i{border-radius:0;width:14px;height:14px;background:var(--a-pri);clip-path:polygon(0 0,100% 20%,80% 100%,10% 85%)}
+.screen[data-st=artrock] .cta{border-radius:0;background:var(--a-ink);color:var(--a-bg);transform:skewX(-6deg);box-shadow:4px 4px 0 var(--a-pri)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+.keys span{height:16px;border-radius:8px;background:linear-gradient(180deg,#e6e8f2,#9aa0bb);border:2px solid #0a0b1e}
+/* idea */
+.idea h3{font:700 clamp(20px,2.4vw,24px)/1.2 Unbounded,sans-serif;margin:8px 0 6px;color:var(--g)}
+.badge{display:inline-block;font:700 12px "JetBrains Mono",monospace;background:var(--b);color:#fff;padding:3px 8px}
+.idea ul{margin:10px 0 0;padding:0;list-style:none}
+.idea li{position:relative;padding-left:22px;margin:4px 0}
+.idea li::before{content:"■";position:absolute;left:2px;color:var(--p);font-size:12px;top:2px}
+/* colors */
+.sws{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sw{display:grid;gap:4px;font:600 11px "JetBrains Mono",monospace;text-align:center}
+.sw label{position:relative;display:block;height:54px;border:2px solid #000;box-shadow:3px 3px 0 #000;cursor:pointer}
+.sw input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sw .nm{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hex{appearance:none;border:0;background:transparent;cursor:pointer;color:var(--ink);font:700 11px "JetBrains Mono",monospace;min-height:30px;text-decoration:underline dotted}
+.checks{display:grid;gap:6px;margin-top:14px}
+.ck{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;background:var(--dark);border:2px solid var(--edge);font-size:14px}
+.ck b{font:700 13px "JetBrains Mono",monospace;white-space:nowrap}
+.ok{color:var(--g)}.bad{color:#ff7a7a}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fo{appearance:none;cursor:pointer;text-align:left;display:grid;gap:2px;min-height:64px;padding:8px 10px;background:var(--dark);color:var(--ink);border:2px solid var(--edge);overflow:hidden}
+.fo:hover{border-color:var(--g)}
+.fo[aria-pressed=true]{border-color:var(--g);box-shadow:3px 3px 0 var(--g);background:#0d1f1a}
+.fo .n{font-size:19px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fo .x{font-size:13px;color:var(--mute);line-height:1.3}
+.fo.ps .n{font-size:12px}.fo.ps .x{font-size:9px}
+.fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fonts label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+select.field{cursor:pointer}
+/* prompt */
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;background:var(--dark);border:2px solid var(--edge);font-size:14px;cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--g)}
+textarea.field{min-height:260px;resize:vertical;font:14px/1.55 "JetBrains Mono",monospace;margin-top:14px}
+.toast{min-height:22px;font-size:14px;color:var(--g);margin-top:8px;font-family:"JetBrains Mono",monospace}
+/* lists */
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;font:400 12px "Press Start 2P",monospace;background:var(--b);color:#fff;box-shadow:3px 3px 0 var(--g)}
+.fp{display:grid;gap:8px}
+.fp div{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;background:var(--dark);border:2px solid var(--edge);font-size:14px}
+.favs{display:grid;gap:8px}
+.fav{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:8px 10px;background:var(--dark);border:2px solid var(--edge)}
+.fav i{width:28px;height:28px;border:2px solid #000;display:grid;grid-template-columns:1fr 1fr}
+.fav span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{color:var(--mute);font-size:14px;margin:0}
+.timer{font:400 clamp(30px,6vw,46px)/1 "Press Start 2P",monospace;color:var(--g);text-shadow:0 0 12px rgba(61,255,122,.5);margin:6px 0 14px;text-align:center}
+.mins{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+
+.nav{position:sticky;top:0;z-index:40;display:flex;gap:8px;justify-content:center;padding:8px 12px;background:rgba(7,8,26,.92);border-bottom:2px solid var(--edge);backdrop-filter:blur(6px)}
+.nav a{display:inline-flex;align-items:center;min-height:40px;padding:6px 16px;font:800 14px "JetBrains Mono",monospace;text-transform:uppercase;color:var(--ink);text-decoration:none;border:2px solid var(--edge);background:var(--win2)}
+.nav a:hover{border-color:var(--g);color:var(--g)}
+.band{margin:48px 0 18px}
+.band h2{margin:0 0 8px;font:400 clamp(18px,3vw,26px)/1.3 "Press Start 2P",monospace;color:var(--g);text-shadow:0 0 10px rgba(61,255,122,.5)}
+.band p{margin:0;color:var(--mute);max-width:70ch}
+.wide{grid-column:1/-1}
+.inrow{display:flex;flex-wrap:wrap;gap:8px}
+.inrow .field{flex:1 1 140px;width:auto}
+.list{display:grid;gap:6px;margin-top:12px}
+.item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 10px;background:var(--dark);border:2px solid var(--edge);font-size:14.5px}
+.item small{display:block;color:var(--mute);font-size:12.5px}
+.item.next{border-color:var(--g);box-shadow:3px 3px 0 var(--g)}
+.item.past{opacity:.55}
+.att{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:12px}
+.att label{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px;background:var(--dark);border:2px solid var(--edge);cursor:pointer}
+.att input{width:18px;height:18px;accent-color:var(--g)}
+.count{font:700 14px "JetBrains Mono",monospace;color:var(--g);margin-top:10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
+.pc{background:var(--dark);border:2px solid var(--edge);box-shadow:4px 4px 0 #000;display:grid}
+.pc .sw3{height:46px;display:grid;grid-template-columns:repeat(5,1fr)}
+.pc .pb{padding:10px 12px;display:grid;gap:4px}
+.pc b{font-weight:700;overflow-wrap:anywhere}
+.pc small{color:var(--mute)}
+.pc .pa{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 12px}
+.pc a{color:var(--g);font:700 13px "JetBrains Mono",monospace;align-self:center}
+.rank{display:grid;gap:6px;margin-top:12px}
+.rk{display:grid;grid-template-columns:40px 1fr auto auto;gap:10px;align-items:center;padding:8px 10px;background:var(--dark);border:2px solid var(--edge)}
+.rk .pl{font:400 12px "Press Start 2P",monospace;color:var(--mute);text-align:center}
+.rk:nth-child(1){border-color:var(--g)}.rk:nth-child(1) .pl{color:var(--g)}
+.rk .pt{font:700 15px "JetBrains Mono",monospace;color:var(--g);white-space:nowrap}
+.rk .bb{display:flex;gap:4px}
+footer{text-align:center;color:var(--mute);font:600 13px "JetBrains Mono",monospace;padding:10px 16px 40px}
+@media(max-width:900px){.grid,.tools{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}}
+@media(max-width:600px){.cursor,.rings{display:none}.hero{padding-top:74px}.sws{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.sw .nm{font-size:9.5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="langs" role="group" aria-label="Language">
+    <button class="rb sm" data-lang="en">EN</button><button class="rb sm" data-lang="ru">RU</button><button class="rb sm" data-lang="kk">KZ</button>
+  </div>
+  <svg class="rings" viewBox="0 0 220 220" aria-hidden="true"><g fill="none" stroke="#a8b4ff" stroke-width="3" stroke-dasharray="6 5"><circle cx="110" cy="110" r="40"/><circle cx="110" cy="110" r="70"/><circle cx="110" cy="110" r="104"/></g></svg>
+  <svg class="cursor" viewBox="0 0 16 22" aria-hidden="true" shape-rendering="crispEdges"><path fill="#000" d="M0 0h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2H9v1h1v2h1v2h1v2h-2v1H8v-2H7v-2H6v-2H5v1H4v1H3v1H2v1H0z"/><path fill="#fff" d="M2 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H8v1h1v2h1v2h1v2H9v-2H8v-2H7v-2H5v1H4v1H3v1H2z"/></svg>
+  <div class="hc">
+    <p class="kicker" data-t="kicker"></p>
+    <h1 class="logo">VIBE<br>STARTER</h1>
+    <p class="tag" data-t="tagline"></p>
+    <div class="dialog">
+      <div class="who" data-t="calling"></div>
+      <button class="opt" id="goStart" data-t="answer"></button>
+      <button class="opt" id="goRandom" data-t="surprise"></button>
+    </div>
+  </div>
+</header>
+
+<nav class="nav"><a href="#start" data-t="navStarter"></a><a href="#club" data-t="navClub"></a></nav>
+<main class="desk">
+  <div class="grid">
+    <div class="col">
+      <section class="win w-g" id="start">
+        <div class="tb"><b data-t="w1"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="wb">
+          <p class="hint" data-t="w1h"></p>
+          <div class="chips" id="interests"></div>
+          <p class="sub" data-t="lvl"></p>
+          <div class="chips" id="levels"></div>
+          <p class="sub" data-t="own"></p>
+          <input class="field" id="own" maxlength="80" data-tp="ownPh">
+        </div>
+      </section>
+      <section class="win w-b">
+        <div class="tb"><b data-t="w3"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="wb">
+          <p class="hint" data-t="w3h"></p>
+          <div class="chips" id="moods"></div>
+          <p class="hint" id="moodDesc" style="margin:12px 0 0;color:var(--ink)"></p>
+          <div class="row">
+            <button class="rb go" id="newIdea" data-t="newIdea"></button>
+            <button class="rb" id="newPal" data-t="newPal"></button>
+            <button class="rb pk" id="random" data-t="surpriseBtn"></button>
+          </div>
+        </div>
+      </section>
+      <section class="win w-y">
+        <div class="tb"><b data-t="wIdea"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="wb">
+          <div class="idea" id="idea"></div>
+          <div class="row">
+            <button class="rb yl" id="fav" data-t="fav"></button>
+            <button class="rb" id="lock" aria-pressed="false" data-t="lock"></button>
+          </div>
+          <div class="toast" id="ideaToast" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+    <aside class="stage">
+      <section class="win w-b">
+        <div class="tb"><b data-t="wPhone"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="pbox">
+          <svg class="rg" viewBox="0 0 220 220" aria-hidden="true"><g fill="none" stroke="#a8b4ff" stroke-width="3"><circle cx="110" cy="110" r="40"/><circle cx="110" cy="110" r="75"/><circle cx="110" cy="110" r="106"/></g></svg>
+          <div class="phone" aria-label="Preview">
+            <div class="spk"></div>
+            <div class="bezel">
+              <div class="screen" id="screen">
+                <div class="bar"><span>9:41</span><span>▮▮▮ 100%</span></div>
+                <div class="appHead"><small id="mTag"></small><b id="mName"></b><p id="mDesc"></p></div>
+                <div class="cards" id="mCards"></div>
+                <div class="cta" id="mCta"></div>
+              </div>
+            </div>
+            <div class="keys" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="tools">
+    <section class="win w-b">
+      <div class="tb"><b data-t="wColors"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="wb">
+        <p class="hint" data-t="wColorsH"></p>
+        <div class="sws" id="swatches"></div>
+        <div class="toast" id="swToast" aria-live="polite"></div>
+        <p class="sub" data-t="checkT"></p>
+        <div class="checks" id="checks"></div>
+        <p class="sub" data-t="fontsT"></p>
+        <p class="hint" data-t="fHead"></p>
+        <div class="fl" id="fHead"></div>
+        <p class="hint" style="margin-top:14px" data-t="fBody"></p>
+        <div class="fl" id="fBody"></div>
+      </div>
+    </section>
+    <section class="win w-g">
+      <div class="tb"><b data-t="wPrompt"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="wb">
+        <p class="hint" data-t="wPromptH"></p>
+        <div class="opts" id="opts"></div>
+        <textarea class="field" id="promptText" aria-label="Prompt"></textarea>
+        <div class="row"><button class="rb go" id="copy" data-t="copy"></button></div>
+        <div class="toast" id="toast" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="win w-y">
+      <div class="tb"><b data-t="wHow"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="wb"><ol class="steps" id="steps"></ol></div>
+    </section>
+    <section class="win w-g">
+      <div class="tb"><b data-t="wNext"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="wb">
+        <p class="hint" data-t="wNextH"></p>
+        <div class="fp" id="followups"></div>
+        <div class="toast" id="fpToast" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="win w-y">
+      <div class="tb"><b data-t="wFav"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="wb"><div class="favs" id="favs"></div></div>
+    </section>
+    <section class="win w-b">
+      <div class="tb"><b data-t="wTimer"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="wb">
+        <p class="hint" data-t="wTimerH"></p>
+        <div class="mins" id="mins"></div>
+        <div class="timer" id="clock" aria-live="off">30:00</div>
+        <div class="row" style="justify-content:center;margin-top:0">
+          <button class="rb go" id="tStart" data-t="tStart"></button>
+          <button class="rb" id="tReset" data-t="tReset"></button>
+        </div>
+        <div class="toast" id="tToast" aria-live="polite" style="text-align:center"></div>
+      </div>
+    </section>
+  </div>
+  <div class="band" id="club"><h2 data-t="clubTitle"></h2><p data-t="clubNote"></p></div>
+  <div class="tools">
+    <section class="win w-g">
+      <div class="tb"><b data-t="wMembers"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="wb"><div class="inrow"><input class="field" id="kName" maxlength="40" data-tp="memPh"><button class="rb go" id="kAddM" data-t="add"></button></div><div class="list" id="kMembers"></div></div>
+    </section>
+    <section class="win w-b">
+      <div class="tb"><b data-t="wSched"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="wb"><div class="inrow"><input class="field" type="date" id="kDate"><input class="field" type="time" id="kTime" value="15:00"></div><div class="inrow" style="margin-top:8px"><input class="field" id="kTopic" maxlength="80" data-tp="topicPh"><button class="rb go" id="kAddS" data-t="add"></button></div><div class="list" id="kMeets"></div></div>
+    </section>
+    <section class="win w-y">
+      <div class="tb"><b data-t="wAtt"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="wb"><label class="hint" style="display:grid;gap:4px"><span data-t="attPick"></span><select class="field" id="kMeetSel"></select></label><div class="att" id="kAtt"></div><div class="count" id="kAttCount"></div></div>
+    </section>
+    <section class="win w-g">
+      <div class="tb"><b data-t="wRank"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="wb"><p class="hint" data-t="rankRule"></p><div class="rank" id="kRank"></div></div>
+    </section>
+    <section class="win w-b wide">
+      <div class="tb"><b data-t="wGal"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="wb"><div class="inrow"><input class="field" id="kPName" maxlength="60" data-tp="projPh"><input class="field" id="kPLink" maxlength="300" data-tp="linkPh"><select class="field" id="kPAuthor" aria-label="Author"></select></div><div class="row"><button class="rb go" id="kAddP" data-t="add"></button><button class="rb" id="kUseIdea" data-t="useIdea"></button></div><div class="gal" id="kGal"></div></div>
+    </section>
+    <section class="win w-y wide">
+      <div class="tb"><b data-t="wData"></b><span class="ctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="wb"><p class="hint" data-t="dataH"></p><div class="row" style="margin-top:0"><button class="rb go" id="kCopy" data-t="copyData"></button></div><textarea class="field" id="kPaste" style="min-height:90px" data-tp="pastePh"></textarea><div class="row"><button class="rb" id="kLoad" data-t="pasteData"></button></div><div class="toast" id="kToast" aria-live="polite"></div></div>
+    </section>
+  </div>
+</main>
+<footer data-t="foot"></footer>
+
+<script>
+{
+const T={
+en:{kicker:'// VIBE CODING CLUB · BIL ASTANA',tagline:"Don't know what to build or which colors to pick? Choose your interests and mood — get an idea, a design and a ready prompt.",calling:'VIBE STARTER is calling…',answer:'Start',surprise:'Surprise me',
+w1:'1 · Interests',w1h:'What are you into? Pick one or more.',lvl:'Your level',own:'Or type your own idea',ownPh:'e.g. a site about my cat',
+w3:'2 · Design mood',w3h:'The phone repaints right away.',newIdea:'New idea',newPal:'Other colors',surpriseBtn:'Surprise me',
+wIdea:'3 · Your idea',fav:'★ Save',lock:'Lock idea',locked:'Idea locked: only the design changes now.',unlocked:'Idea unlocked.',saved:'Saved to favorites.',
+wPhone:'Preview.exe',cta:'Start',wColors:'4 · Colors and fonts',wColorsH:'Tap a square to change a color. Tap the code to copy it.',
+names:['Background','Cards','Main','Accent','Text'],copied:'Copied: ',checkT:'Readability check',ck:['Text on background','Text on cards','Button text'],good:'good',badT:'hard to read',
+fontsT:'Fonts',fHead:'Headings — tap a font to try it',fBody:'Text — tap a font to try it',sampleH:'Big title',sampleB:'Hello, club! This is how text looks. 123',wPrompt:'5 · Ready prompt',wPromptH:'Copy it and paste into Claude or another AI. You can edit it.',
+copy:'Copy prompt',copyOk:'Copied! Paste it into the AI chat.',copyFail:"Couldn't copy. Select the text and copy it yourself.",
+wHow:'How to build it',steps:['Pick an idea and colors here.','Copy the prompt and paste it into the AI.','Open the HTML file in the browser and test every button.','Ask for fixes one at a time with the next prompts.','Publish on GitHub Pages and show it to the club.'],
+wNext:'Next prompts',wNextH:'When the first version is ready, send these to improve it.',copyS:'Copy',
+fps:['Fix the error: [paste the error text]. Explain in simple words what was wrong.','Make the site look good on a phone: bigger buttons, nothing goes off the screen.','Add smooth animations when buttons are pressed and cards appear.','Add a dark mode switch.',"Save all the user's data in the browser so it stays after reload.",'Check the whole code and find bugs. Fix them and list what you changed.'],
+wFav:'★ Favorites',favEmpty:'Nothing saved yet. Press ★ Save to keep an idea.',open:'Open',del:'Delete',
+wTimer:'Club challenge',wTimerH:'Build the first version before the time runs out.',min:'min',tStart:'Start',tPause:'Pause',tReset:'Reset',tDone:"Time's up! Show what you made.",
+foot:'Made for the vibe coding club · ideas are examples, change them as you like',
+optsL:['One HTML file','Phone-friendly','Save data','Dark mode','Animations','3 languages','Explain the code'],
+P:{style:'Style:',make:n=>`Build a one-page web app "${n}".`,what:'What it does:',feat:'Features:',own:'Come up with 3–5 main features yourself.',design:m=>`Design: "${m}" mood.`,cols:'Colors:',cn:['background','cards','main color (buttons)','accent','text'],fonts:(h,b)=>`Fonts (Google Fonts): headings — ${h}, body text — ${b}.`,req:'Requirements:',
+o:['everything in one HTML file (HTML, CSS and JavaScript together)','works well on a phone, big buttons','save data in the browser (localStorage)','add a dark mode switch','smooth animations','a language switch: English, Russian and Kazakh','explain in simple words how the code works'],only:'all text in English'}},
+ru:{kicker:'// КЛУБ ВАЙБКОДИНГА · BIL ASTANA',tagline:'Не знаешь, что сделать и какие цвета выбрать? Отметь интересы и настроение — получишь идею, дизайн и готовый промпт.',calling:'VIBE STARTER звонит…',answer:'Начать',surprise:'Удиви меня',
+w1:'1 · Интересы',w1h:'Что тебе интересно? Можно выбрать несколько.',lvl:'Твой уровень',own:'Или напиши свою идею',ownPh:'например: сайт про мою кошку',
+w3:'2 · Настроение дизайна',w3h:'Телефон сразу поменяет цвета и шрифты.',newIdea:'Новая идея',newPal:'Другие цвета',surpriseBtn:'Случайно всё',
+wIdea:'3 · Твоя идея',fav:'★ В избранное',lock:'Закрепить идею',locked:'Идея закреплена: теперь меняется только дизайн.',unlocked:'Идея откреплена.',saved:'Сохранено в избранное.',
+wPhone:'Превью.exe',cta:'Начать',wColors:'4 · Цвета и шрифты',wColorsH:'Нажми на квадрат, чтобы поменять цвет. Нажми на код, чтобы скопировать.',
+names:['Фон','Карточки','Главный','Акцент','Текст'],copied:'Скопировано: ',checkT:'Проверка читаемости',ck:['Текст на фоне','Текст на карточках','Текст на кнопке'],good:'хорошо',badT:'плохо читается',
+fontsT:'Шрифты',fHead:'Заголовки — нажми на шрифт, чтобы попробовать',fBody:'Текст — нажми на шрифт, чтобы попробовать',sampleH:'Большой заголовок',sampleB:'Привет, клуб! Так выглядит текст. 123',wPrompt:'5 · Готовый промпт',wPromptH:'Скопируй и вставь в Claude или другой ИИ. Его можно менять.',
+copy:'Скопировать промпт',copyOk:'Скопировано! Вставь в чат с ИИ.',copyFail:'Не получилось скопировать. Выдели текст и скопируй вручную.',
+wHow:'Как сделать проект',steps:['Выбери идею и цвета здесь.','Скопируй промпт и вставь в ИИ.','Открой HTML-файл в браузере и проверь каждую кнопку.','Проси исправления по одному с помощью следующих промптов.','Выложи на GitHub Pages и покажи клубу.'],
+wNext:'Следующие промпты',wNextH:'Когда первая версия готова, отправь их, чтобы улучшить сайт.',copyS:'Копировать',
+fps:['Исправь ошибку: [вставь текст ошибки]. Объясни простыми словами, что было не так.','Сделай, чтобы сайт хорошо выглядел на телефоне: кнопки больше, ничего не вылезает за экран.','Добавь плавные анимации, когда нажимаю кнопки и появляются карточки.','Добавь переключатель тёмной темы.','Сохраняй все данные пользователя в браузере, чтобы они не пропадали после перезагрузки.','Проверь весь код и найди ошибки. Исправь их и напиши, что поменял.'],
+wFav:'★ Избранное',favEmpty:'Пока пусто. Нажми «★ В избранное», чтобы сохранить идею.',open:'Открыть',del:'Удалить',
+wTimer:'Челлендж клуба',wTimerH:'Сделай первую версию, пока не кончилось время.',min:'мин',tStart:'Старт',tPause:'Пауза',tReset:'Сброс',tDone:'Время вышло! Покажи, что получилось.',
+foot:'Сделано для клуба вайбкодинга · идеи — это примеры, меняй их как хочешь',
+optsL:['Один HTML-файл','Удобно на телефоне','Сохранять данные','Тёмная тема','Анимации','3 языка','Объяснить код'],
+P:{style:'Стиль:',make:n=>`Сделай одностраничный сайт-приложение «${n}».`,what:'Что он делает:',feat:'Функции:',own:'Придумай сам 3–5 главных функций.',design:m=>`Дизайн: настроение «${m}».`,cols:'Цвета:',cn:['фон','карточки','главный цвет (кнопки)','акцент','текст'],fonts:(h,b)=>`Шрифты (Google Fonts): заголовки — ${h}, основной текст — ${b}.`,req:'Требования:',
+o:['всё в одном файле HTML (HTML, CSS и JavaScript вместе)','удобно на телефоне, большие кнопки','данные сохраняются в браузере (localStorage)','добавь переключатель тёмной темы','плавные анимации','переключатель языка: английский, русский и казахский','объясни простыми словами, как работает код'],only:'весь текст на русском языке'}},
+kk:{kicker:'// ВАЙБКОДИНГ КЛУБЫ · BIL ASTANA',tagline:'Не жасарыңды немесе қандай түс таңдарыңды білмейсің бе? Қызығушылық пен көңіл-күйді таңда — идея, дизайн және дайын промпт ал.',calling:'VIBE STARTER қоңырау шалып тұр…',answer:'Бастау',surprise:'Таңғалдыр',
+w1:'1 · Қызығушылықтар',w1h:'Саған не қызық? Бірнешеуін таңдауға болады.',lvl:'Деңгейің',own:'Немесе өз идеяңды жаз',ownPh:'мысалы: мысығым туралы сайт',
+w3:'2 · Дизайн көңіл-күйі',w3h:'Телефон бірден түсі мен қаріпін өзгертеді.',newIdea:'Жаңа идея',newPal:'Басқа түстер',surpriseBtn:'Кездейсоқ бәрі',
+wIdea:'3 · Сенің идеяң',fav:'★ Таңдаулыға',lock:'Идеяны бекіту',locked:'Идея бекітілді: енді тек дизайн өзгереді.',unlocked:'Идея босатылды.',saved:'Таңдаулыға сақталды.',
+wPhone:'Превью.exe',cta:'Бастау',wColors:'4 · Түстер мен қаріптер',wColorsH:'Түсті өзгерту үшін шаршыны бас. Көшіру үшін кодты бас.',
+names:['Фон','Карточкалар','Негізгі','Акцент','Мәтін'],copied:'Көшірілді: ',checkT:'Оқылуын тексеру',ck:['Фондағы мәтін','Карточкадағы мәтін','Батырмадағы мәтін'],good:'жақсы',badT:'нашар оқылады',
+fontsT:'Қаріптер',fHead:'Тақырыптар — қаріпті басып, байқап көр',fBody:'Мәтін — қаріпті басып, байқап көр',sampleH:'Үлкен тақырып',sampleB:'Сәлем, клуб! Мәтін осылай көрінеді. 123',wPrompt:'5 · Дайын промпт',wPromptH:'Көшіріп, Claude немесе басқа ЖИ-ге қой. Оны өзгертуге болады.',
+copy:'Промптты көшіру',copyOk:'Көшірілді! ЖИ чатына қой.',copyFail:'Көшіру сәтсіз болды. Мәтінді белгілеп, өзің көшір.',
+wHow:'Жобаны қалай жасау керек',steps:['Осы жерде идея мен түстерді таңда.','Промптты көшіріп, ЖИ-ге қой.','HTML файлды браузерде ашып, әр батырманы тексер.','Келесі промпттермен түзетулерді бір-бірден сұра.','GitHub Pages-ке жариялап, клубқа көрсет.'],
+wNext:'Келесі промпттер',wNextH:'Алғашқы нұсқа дайын болғанда, сайтты жақсарту үшін осыларды жібер.',copyS:'Көшіру',
+fps:['Қатені түзет: [қате мәтінін қой]. Не дұрыс болмағанын қарапайым сөзбен түсіндір.','Сайт телефонда жақсы көрінсін: батырмалар үлкенірек, ештеңе экраннан шығып кетпесін.','Батырмаларды басқанда және карточкалар пайда болғанда жұмсақ анимациялар қос.','Қараңғы тақырыпқа ауыстырғыш қос.','Пайдаланушының барлық деректерін браузерде сақта, қайта жүктегенде жоғалмасын.','Бүкіл кодты тексеріп, қателерді тап. Оларды түзетіп, не өзгерткеніңді жаз.'],
+wFav:'★ Таңдаулылар',favEmpty:'Әзірге бос. Идеяны сақтау үшін «★ Таңдаулыға» бас.',open:'Ашу',del:'Өшіру',
+wTimer:'Клуб челленджі',wTimerH:'Уақыт бітпей тұрып алғашқы нұсқаны жаса.',min:'мин',tStart:'Бастау',tPause:'Үзіліс',tReset:'Қайта',tDone:'Уақыт бітті! Не жасағаныңды көрсет.',
+foot:'Вайбкодинг клубы үшін жасалған · идеялар — мысалдар, қалағаныңша өзгерт',
+optsL:['Бір HTML файл','Телефонға ыңғайлы','Деректерді сақтау','Қараңғы тақырып','Анимациялар','3 тіл','Кодты түсіндіру'],
+P:{style:'Стиль:',make:n=>`«${n}» атты бір беттік сайт-қосымша жаса.`,what:'Не істейді:',feat:'Функциялары:',own:'3–5 негізгі функцияны өзің ойлап тап.',design:m=>`Дизайн: «${m}» көңіл-күйі.`,cols:'Түстер:',cn:['фон','карточкалар','негізгі түс (батырмалар)','акцент','мәтін'],fonts:(h,b)=>`Қаріптер (Google Fonts): тақырыптар — ${h}, негізгі мәтін — ${b}.`,req:'Талаптар:',
+o:['бәрі бір HTML файлда (HTML, CSS және JavaScript бірге)','телефонда ыңғайлы, батырмалар үлкен','деректер браузерде сақталады (localStorage)','қараңғы тақырыпқа ауыстырғыш қос','жұмсақ анимациялар','тіл ауыстырғыш: ағылшын, орыс және қазақ тілдері','кодтың қалай жұмыс істейтінін қарапайым сөзбен түсіндір'],only:'барлық мәтін қазақ тілінде'}}
+};
+const INT={study:['Study','Учёба','Оқу'],music:['Music','Музыка','Музыка'],books:['Books','Книги','Кітаптар'],sport:['Sport','Спорт','Спорт'],food:['Food','Еда','Тамақ'],animals:['Animals','Животные','Жануарлар'],fashion:['Fashion','Мода','Сән'],eco:['Eco','Экология','Экология'],games:['Games','Игры','Ойындар'],health:['Health','Здоровье','Денсаулық'],travel:['Travel','Путешествия','Саяхат'],school:['School & club','Школа и клуб','Мектеп пен клуб']};
+const LV=[['Beginner','Новичок','Бастаушы'],['Middle','Средний','Орташа'],['Advanced','Продвинутый','Жоғары']];
+const LI={en:0,ru:1,kk:2};
+const ID={
+en:{study:[['Word flashcards','Learn new words with cards: word on one side, translation on the other.',['Add your own words','Flip a card with a tap','Mark "know / don\'t know"']],['Homework planner',"Write down homework and see what's due first.",['Tasks by subject','Sort by deadline','"Done" checkmark']],['Exam trainer','Topic tests and stats on where you make mistakes most.',['Multiple-choice tests','Progress chart','Review mistakes']]],
+music:[['Mood playlist','Pick a mood and the site suggests songs.',['Mood buttons','Song list for each','Add your own song']],['Browser piano','Play keys with the mouse or keyboard.',['8 keys with sound','Play from the keyboard','Record a melody']],['Beat maker','Build your own beat from drums on a grid.',['8×4 grid','Tempo (speed)','Save the beat']]],
+books:[['"Want to read" list','Save books you want to read.',['Add a book','"Read" checkmark','Search the list']],['"Which book to read" quiz','5 questions, and the site recommends a book.',['Multiple-choice questions','Result with description','"Try again" button']],['Book club','Members write reviews and rate books.',['Book cards','Reviews and stars','Top books of the month']]],
+sport:[['Workout timer','Work and rest timer in rounds.',['Work and rest time','Sound on switch','Round counter']],['Water tracker','Track glasses of water per day.',['"+1 glass" button','Daily goal','Weekly history']],['Workout generator','Pick time and level, get an exercise plan.',['Choose time','Exercise list with timer','Favorite workouts']]],
+food:[['What to eat?','Randomizer: tap and get a snack idea.',['Big button','"Sweet / salty" filter','Favorites list']],['Recipe book','Your recipes with search and photos.',['Add a recipe','Search by name','Cooking time']],['Weekly menu','A weekly food plan that builds the shopping list itself.',['Table by days','Shopping list','"Can\'t eat" filter']]],
+animals:[['Which animal are you?','A fun 5-question quiz.',['Questions with icons','Result with description','Share result']],['Animal shelter site','Cards of animals looking for a home.',['Cards with descriptions','Cats / dogs filter','"I want to adopt" form']],['Tamagotchi','A pet you need to feed and entertain.',['Hunger and mood bars','Action buttons','The pet grows']]],
+fashion:[['Outfit of the day','Generator: top, bottom, shoes and accessory.',['"New outfit" button','Lock an item','Save outfit']],['My wardrobe','Upload your clothes and build outfits from them.',['Items by category','Outfit builder','Favorite outfits']],['Clothing color matcher','Pick a clothing color, the site suggests what goes with it.',['Color palette','Combinations','Outfit examples']]],
+eco:[['Plastic calculator','Counts how much plastic you use per year.',['Questions about habits','Result in numbers','Tips to use less']],['Recycling points','Places in your city to recycle plastic, paper and batteries.',['Filter by waste type','Addresses and hours','Search']],['30-day eco challenge','A small eco task every day and points.',['Task of the day','Points and levels','Progress calendar']]],
+games:[['Tic-tac-toe','The classic game for two.',['3×3 board','Who won','Score']],['Find the pair','Memory game: flip cards and find pairs.',['16 cards','Move counter','Timer']],['Platformer','A character jumps on platforms and collects coins.',['Jumping and running','Coins and score','2–3 levels']]],
+health:[['Breathing exercise','The circle grows — inhale, shrinks — exhale.',['Circle animation','Choose duration','Calm music']],['Sleep tracker','Log when you went to bed and woke up.',['Enter times','Hours slept','Weekly chart']],['Mood diary','Log your mood every day and see a chart.',['Pick a mood','Note of the day','Monthly chart']]],
+travel:[['Packing checklist','A list of things to take.',['Ready-made lists','Checkboxes','Your own items']],['Astana guide','A site about favorite places in the city.',['Place cards','"Free" filter','Day route']],['Trip planner','Day-by-day plan and trip budget.',['Days and places','Budget','Packing checklist']]],
+school:[['Class timetable','Your weekly timetable on one page.',['Table by days','Today highlighted','Rooms and teachers']],['Class voting','Create a question and classmates vote.',['Answer options','Results in percent','One vote per person']],['Club website',"A club page with members' projects.",['Project cards','Meeting schedule','Project ranking']]]},
+ru:{study:[['Карточки слов','Учишь новые слова по карточкам: слово с одной стороны, перевод с другой.',['Добавить свои слова','Перевернуть карточку нажатием','Отметить «знаю / не знаю»']],['Планировщик домашки','Записываешь домашние задания и видишь, что сдать первым.',['Задания по предметам','Сортировка по сроку','Отметка «сделано»']],['Тренажёр к экзаменам','Тесты по темам и статистика, где ты чаще ошибаешься.',['Тесты с вариантами ответа','График прогресса','Повтор ошибок']]],
+music:[['Плейлист по настроению','Выбираешь настроение, а сайт советует песни.',['Кнопки настроений','Список песен для каждого','Своя песня в список']],['Пианино в браузере','Играешь на клавишах мышкой или клавиатурой.',['8 клавиш со звуком','Игра с клавиатуры','Запись мелодии']],['Битмейкер','Собираешь свой бит из барабанов на сетке.',['Сетка 8×4','Темп (скорость)','Сохранение бита']]],
+books:[['Список «хочу прочитать»','Сохраняешь книги, которые хочешь прочитать.',['Добавить книгу','Отметка «прочитала»','Поиск по списку']],['Тест «какую книгу прочитать»','5 вопросов — и сайт советует книгу.',['Вопросы с вариантами','Результат с описанием','Кнопка «пройти снова»']],['Книжный клуб','Участницы пишут отзывы и ставят оценки книгам.',['Карточки книг','Отзывы и звёзды','Топ книг месяца']]],
+sport:[['Таймер тренировки','Таймер: работа и отдых по кругу.',['Время работы и отдыха','Звук на смену','Счётчик кругов']],['Трекер воды','Отмечаешь стаканы воды за день.',['Кнопка «+1 стакан»','Цель на день','История за неделю']],['Генератор тренировок','Выбираешь время и уровень — получаешь план упражнений.',['Выбор времени','Упражнения с таймером','Избранные тренировки']]],
+food:[['Что поесть?','Рандомайзер: нажимаешь — получаешь идею перекуса.',['Большая кнопка','Фильтр «сладкое / солёное»','Список любимых']],['Книга рецептов','Свои рецепты с поиском и фото.',['Добавить рецепт','Поиск по названию','Время готовки']],['Меню на неделю','План еды на неделю, а список покупок составляется сам.',['Таблица по дням','Список покупок','Фильтр «нельзя есть»']]],
+animals:[['Какое ты животное?','Весёлый тест из 5 вопросов.',['Вопросы с иконками','Результат с описанием','Поделиться результатом']],['Сайт приюта','Карточки животных, которые ищут дом.',['Карточки с описанием','Фильтр кошки / собаки','Форма «хочу забрать»']],['Тамагочи','Питомец, которого надо кормить и развлекать.',['Шкалы голода и настроения','Кнопки действий','Питомец растёт']]],
+fashion:[['Образ на день','Генератор: верх, низ, обувь и аксессуар.',['Кнопка «новый образ»','Закрепить вещь','Сохранить образ']],['Мой гардероб','Загружаешь свои вещи и собираешь из них образы.',['Вещи по категориям','Сборка образа','Избранные образы']],['Подбор цветов одежды','Выбираешь цвет вещи — сайт подсказывает, с чем сочетать.',['Палитра цветов','Сочетания','Примеры образов']]],
+eco:[['Калькулятор пластика','Считает, сколько пластика ты используешь за год.',['Вопросы про привычки','Итог в цифрах','Советы, как меньше']],['Пункты переработки','Места в твоём городе, куда сдать пластик, бумагу и батарейки.',['Фильтр по типу мусора','Адреса и часы','Поиск']],['Эко-челлендж 30 дней','Каждый день маленькое эко-задание и очки.',['Задание дня','Очки и уровни','Календарь прогресса']]],
+games:[['Крестики-нолики','Классическая игра на двоих.',['Поле 3×3','Кто победил','Счёт игр']],['Найди пару','Игра на память: открываешь карточки и ищешь пары.',['16 карточек','Счётчик ходов','Таймер']],['Платформер','Персонаж прыгает по платформам и собирает монетки.',['Прыжки и бег','Монетки и счёт','2–3 уровня']]],
+health:[['Дыхательное упражнение','Круг растёт — вдох, уменьшается — выдох.',['Анимация круга','Выбор времени','Тихая музыка']],['Трекер сна','Отмечаешь, когда легла и встала.',['Ввод времени','Сколько часов спала','График за неделю']],['Дневник настроения','Каждый день отмечаешь настроение и смотришь график.',['Выбор настроения','Заметка дня','График за месяц']]],
+travel:[['Чек-лист в поездку','Список вещей, которые нужно взять.',['Готовые списки','Галочки','Свои пункты']],['Гид по Астане','Сайт о любимых местах города.',['Карточки мест','Фильтр «бесплатно»','Маршрут на день']],['Планировщик поездки','План по дням и бюджет поездки.',['Дни и места','Бюджет','Чек-лист вещей']]],
+school:[['Расписание уроков','Твоё расписание на неделю на одной странице.',['Таблица по дням','Подсветка сегодняшнего дня','Кабинеты и учителя']],['Голосовалка для класса','Создаёшь вопрос, и одноклассники голосуют.',['Варианты ответа','Результаты в процентах','Один голос на человека']],['Сайт клуба','Страница клуба с проектами участниц.',['Карточки проектов','Расписание встреч','Рейтинг проектов']]]},
+kk:{study:[['Сөз карточкалары','Жаңа сөздерді карточкамен жатта: бір жағында сөз, екінші жағында аудармасы.',['Өз сөздеріңді қосу','Басып карточканы аудару','«Білемін / білмеймін» белгісі']],['Үй жұмысы жоспарлағышы','Үй тапсырмаларын жазып, қайсысын бірінші тапсыру керегін көр.',['Пәндер бойынша тапсырмалар','Мерзімі бойынша сұрыптау','«Орындалды» белгісі']],['Емтихан тренажері','Тақырыптар бойынша тесттер және қай жерде жиі қателесетініңнің статистикасы.',['Жауап нұсқалары бар тесттер','Прогресс графигі','Қателерді қайталау']]],
+music:[['Көңіл-күй плейлисті','Көңіл-күйді таңда, сайт әндер ұсынады.',['Көңіл-күй батырмалары','Әрқайсысына әндер тізімі','Өз әніңді қосу']],['Браузердегі пианино','Пернелерде тінтуірмен немесе пернетақтамен ойна.',['Дыбысы бар 8 перне','Пернетақтадан ойнау','Әуенді жазып алу']],['Бит жасаушы','Тордағы барабандардан өз битіңді құрастыр.',['8×4 тор','Темп (жылдамдық)','Битті сақтау']]],
+books:[['«Оқығым келеді» тізімі','Оқығың келетін кітаптарды сақта.',['Кітап қосу','«Оқыдым» белгісі','Тізімнен іздеу']],['«Қай кітапты оқимын» тесті','5 сұрақ — сайт кітап ұсынады.',['Нұсқалары бар сұрақтар','Сипаттамасы бар нәтиже','«Қайта өту» батырмасы']],['Кітап клубы','Қатысушылар пікір жазып, кітаптарға баға қояды.',['Кітап карточкалары','Пікірлер мен жұлдыздар','Айдың үздік кітаптары']]],
+sport:[['Жаттығу таймері','Жұмыс пен демалыс кезектесетін таймер.',['Жұмыс пен демалыс уақыты','Ауысқанда дыбыс','Айналым санағышы']],['Су трекері','Күніне ішкен су стақандарын белгіле.',['«+1 стақан» батырмасы','Күндік мақсат','Апталық тарих']],['Жаттығу генераторы','Уақыт пен деңгейді таңда — жаттығу жоспарын ал.',['Уақытты таңдау','Таймері бар жаттығулар','Таңдаулы жаттығулар']]],
+food:[['Не жеймін?','Рандомайзер: бас та, тағам идеясын ал.',['Үлкен батырма','«Тәтті / тұзды» сүзгісі','Сүйікті тізім']],['Рецепттер кітабы','Іздеуі мен суреті бар өз рецепттерің.',['Рецепт қосу','Аты бойынша іздеу','Дайындау уақыты']],['Апталық мәзір','Апталық тамақ жоспары, сатып алу тізімі өзі жасалады.',['Күндер бойынша кесте','Сатып алу тізімі','«Жеуге болмайды» сүзгісі']]],
+animals:[['Сен қай жануарсың?','5 сұрақтан тұратын көңілді тест.',['Белгішелері бар сұрақтар','Сипаттамасы бар нәтиже','Нәтижемен бөлісу']],['Жануарлар баспанасы','Үй іздеп жүрген жануарлардың карточкалары.',['Сипаттамасы бар карточкалар','Мысық / ит сүзгісі','«Алғым келеді» формасы']],['Тамагочи','Тамақтандырып, көңілін көтеру керек үй жануары.',['Аштық пен көңіл-күй шкаласы','Әрекет батырмалары','Жануар өседі']]],
+fashion:[['Күннің образы','Генератор: үсті, асты, аяқ киім және аксессуар.',['«Жаңа образ» батырмасы','Затты бекіту','Образды сақтау']],['Менің гардеробым','Өз киімдеріңді жүктеп, олардан образ құрастыр.',['Санаттар бойынша заттар','Образ құрастыру','Таңдаулы образдар']],['Киім түстерін таңдау','Киімнің түсін таңда — сайт немен үйлесетінін айтады.',['Түстер палитрасы','Үйлесімдер','Образ мысалдары']]],
+eco:[['Пластик калькуляторы','Жылына қанша пластик қолданатыныңды есептейді.',['Әдеттер туралы сұрақтар','Сандармен нәтиже','Азайту кеңестері']],['Қайта өңдеу пункттері','Қалаңда пластик, қағаз, батарейка өткізетін жерлер.',['Қоқыс түрі бойынша сүзгі','Мекенжай мен жұмыс уақыты','Іздеу']],['30 күндік эко-челлендж','Күн сайын шағын эко-тапсырма және ұпайлар.',['Күннің тапсырмасы','Ұпайлар мен деңгейлер','Прогресс күнтізбесі']]],
+games:[['Х пен О ойыны','Екі адамға арналған классикалық ойын.',['3×3 алаң','Кім жеңді','Ойын есебі']],['Жұбын тап','Есте сақтау ойыны: карточкаларды ашып, жұптарын тап.',['16 карточка','Жүрістер санағышы','Таймер']],['Платформер','Кейіпкер платформаларда секіріп, тиын жинайды.',['Секіру мен жүгіру','Тиындар мен ұпай','2–3 деңгей']]],
+health:[['Тыныс алу жаттығуы','Шеңбер үлкейеді — дем ал, кішірейеді — дем шығар.',['Шеңбер анимациясы','Уақытты таңдау','Тыныш музыка']],['Ұйқы трекері','Қашан жатып, қашан тұрғаныңды белгіле.',['Уақытты енгізу','Неше сағат ұйықтадың','Апталық график']],['Көңіл-күй күнделігі','Күн сайын көңіл-күйіңді белгілеп, графигін көр.',['Көңіл-күйді таңдау','Күннің жазбасы','Айлық график']]],
+travel:[['Сапарға чек-лист','Өзіңмен алатын заттар тізімі.',['Дайын тізімдер','Белгі қою','Өз пункттерің']],['Астана гиді','Қаладағы сүйікті орындар туралы сайт.',['Орын карточкалары','«Тегін» сүзгісі','Бір күндік бағыт']],['Сапар жоспарлағышы','Күндер бойынша жоспар және сапар бюджеті.',['Күндер мен орындар','Бюджет','Заттар чек-листі']]],
+school:[['Сабақ кестесі','Апталық кестең бір бетте.',['Күндер бойынша кесте','Бүгінгі күнді белгілеу','Кабинеттер мен мұғалімдер']],['Сынып дауыс беруі','Сұрақ құр, сыныптастар дауыс береді.',['Жауап нұсқалары','Пайызбен нәтиже','Бір адамға бір дауыс']],['Клуб сайты','Қатысушылардың жобалары бар клуб беті.',['Жоба карточкалары','Кездесулер кестесі','Жобалар рейтингі']]]}
+};
+const MOODS={
+y2k:{d:["glossy pill buttons, gradients, sparkles ✦, chrome effect", "глянцевые круглые кнопки, градиенты, блёстки ✦, эффект хрома", "жылтыр дөңгелек батырмалар, градиенттер, жұлдызшалар ✦, хром эффектісі"],n:['Y2K','Y2K','Y2K'],f:['Unbounded','Comfortaa'],s:13,p:[['#f1ecff','#ffffff','#ff3fa4','#2ee6ff','#1a1033'],['#e9fbff','#ffffff','#7a5cff','#c6ff3d','#14102b'],['#1a1033','#2a1d52','#ff6ad5','#5cf3ff','#f7f2ff']]},
+minimal:{d:["lots of empty space, thin lines, no shadows, simple shapes", "много пустого места, тонкие линии, без теней, простые формы", "бос орын көп, жіңішке сызықтар, көлеңкесіз, қарапайым пішіндер"],n:['Minimal','Минимализм','Минимализм'],f:['Inter','Inter'],s:15,p:[['#ffffff','#f5f7fb','#1f5eff','#1f5eff','#111827'],['#ffffff','#f4f4f5','#111111','#2563eb','#111111'],['#fafafa','#ffffff','#2b59c3','#9bb4e8','#1b1f2a']]},
+artrock:{d:['grainy texture, glitchy text, torn edges, slightly crooked cards','зернистая текстура, «глитч»-текст, рваные края, немного кривые карточки','түйіршікті текстура, «глитч» мәтін, жыртық жиектер, сәл қисық карточкалар'],n:['Radiohead','Radiohead','Radiohead'],f:['JetBrains Mono','Inter'],s:14,p:[['#e9e6df','#f4f2ec','#c92a20','#1a1a1a','#141414'],['#101012','#1c1c20','#e8e6df','#c92a20','#e8e6df'],['#cfd6d2','#e6ebe8','#244f7a','#c92a20','#151a1d']]},
+cyber:{d:["neon glow, sharp corners, monospace text, terminal style", "неоновое свечение, острые углы, моноширинный шрифт, стиль терминала", "неон жарқылы, үшкір бұрыштар, моноширинді қаріп, терминал стилі"],n:['Cyber','Кибер','Кибер'],f:['JetBrains Mono','Inter'],s:13,p:[['#050816','#0d1430','#3dff7a','#ff4fd8','#e6ffe9'],['#0a0a1a','#16163a','#3d4dff','#e8ff3a','#f2f4ff'],['#000000','#141414','#00e5ff','#ff5a5a','#eaffff']]},
+calm:{d:["soft rounded cards, light shadows, calm and airy", "мягкие скруглённые карточки, лёгкие тени, спокойно и воздушно", "жұмсақ дөңгелектенген карточкалар, жеңіл көлеңке, тыныш әрі жеңіл"],n:['Calm','Спокойный','Тыныш'],f:['Nunito','Nunito'],s:14,p:[['#f4f7fb','#ffffff','#3a6ea5','#f2b880','#1c2b3a'],['#eef4f1','#ffffff','#3f7b7c','#fbd46d','#1f2d2d'],['#f6f1eb','#ffffff','#56789b','#e9a6a6','#2b2b2b']]},
+bright:{d:["thick black outlines, hard offset shadows, bold and loud", "толстые чёрные обводки, жёсткие тени со сдвигом, смело и ярко", "қалың қара жиектер, ығысқан қатты көлеңкелер, батыл әрі жарқын"],n:['Bright','Яркий','Жарқын'],f:['Rubik','Rubik'],s:15,p:[['#fff8e6','#ffffff','#e8323d','#2d7ff9','#1b1b1b'],['#f0f7ff','#ffffff','#7b2ff7','#ffcc00','#14142b'],['#fffdf5','#ffffff','#e86a00','#00a99b','#1a1a1a']]},
+cute:{d:["very round shapes, pastel, dotted borders, little hearts ♡", "очень круглые формы, пастель, пунктирные рамки, сердечки ♡", "өте дөңгелек пішіндер, пастель, нүктелі жиектер, жүрекшелер ♡"],n:['Cute','Милый','Сүйкімді'],f:['Comfortaa','Nunito'],s:14,p:[['#fff0f5','#ffffff','#d95d89','#a0d8ef','#4a3040'],['#f3f0ff','#ffffff','#8a6fe0','#ffd6a5','#3b3355'],['#f0fff7','#ffffff','#3f9e78','#ffb5c2','#2f4038']]},
+dark:{d:["dark glass cards, glowing gradient button", "тёмные стеклянные карточки, светящаяся градиентная кнопка", "қараңғы әйнек карточкалар, жарқыраған градиент батырма"],n:['Dark','Тёмный','Қараңғы'],f:['Unbounded','Manrope'],s:13,p:[['#0f1117','#1b1e27','#7c9cff','#ff7ab6','#eef1f8'],['#121212','#1e1e1e','#00d1b2','#ffb86b','#f2f2f2'],['#0d1b2a','#1b263b','#e0a458','#5fa8d3','#f1f1f1']]},
+nature:{d:["leaf-shaped icons, paper feel, serif headings", "иконки в форме листьев, ощущение бумаги, заголовки с засечками", "жапырақ пішінді белгішелер, қағаз сезімі, серифті тақырыптар"],n:['Nature','Природный','Табиғи'],f:['Lora','Nunito'],s:15,p:[['#f3efe4','#fffdf7','#4f7d46','#d9a441','#2e3a24'],['#eef3ea','#ffffff','#3f7d58','#e07a5f','#1f2a22'],['#f7f3ea','#ffffff','#7d6444','#7aa874','#2d261d']]},
+retro:{d:["striped header, double borders, 70s feel", "полосатая шапка, двойные рамки, стиль 70-х", "жолақты бас бөлік, қос жиектер, 70-жылдар стилі"],n:['Retro','Ретро','Ретро'],f:['Russo One','Rubik'],s:14,p:[['#fdf3e1','#fffaf0','#d1491f','#29335c','#29335c'],['#f6e9d7','#fff7ea','#c73e52','#00798c','#2e2a24'],['#fff4d6','#ffffff','#b87400','#3a6ea5','#2a2a2a']]},
+pixel:{d:["pixel borders, no rounding, 8-bit game look", "пиксельные рамки, без скруглений, вид 8-битной игры", "пиксель жиектер, дөңгелексіз, 8-биттік ойын көрінісі"],n:['Pixel','Пиксельный','Пиксель'],f:['Press Start 2P','Rubik'],s:10,p:[['#1d1b2f','#2b2945','#ff5d8f','#5ce1e6','#f5f5f5'],['#0f0f23','#1e1e3f','#ffcc00','#00e676','#ffffff'],['#f7f1e3','#ffffff','#d43f27','#393e41','#393e41']]},
+strict:{d:["clean list with dividers, small uppercase labels, no decoration", "чистый список с разделителями, маленькие заглавные подписи, без украшений", "бөлгіштері бар таза тізім, кішкентай бас әріпті жазулар, әшекейсіз"],n:['Strict','Строгий','Қатаң'],f:['Montserrat','Inter'],s:14,p:[['#f5f5f5','#ffffff','#1f3a5f','#c9a227','#151515'],['#ffffff','#f1f1f1','#111111','#e63946','#111111'],['#eef1f4','#ffffff','#2f4858','#86bbd8','#1b262c']]}
+};
+const FONTS=['Unbounded','Comfortaa','Nunito','Rubik','Montserrat','Inter','Manrope','Lora','Russo One','Press Start 2P','JetBrains Mono'];
+const KEY='vibeStarter3';
+const S={lang:'ru',ints:['music'],lvl:0,mood:'y2k',pal:0,colors:null,hf:null,bf:null,idea:{k:'music'},own:'',locked:false,opts:[1,1,1,0,0,0,1],favs:[],mins:30};
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=()=>T[S.lang],li=()=>LI[S.lang];
+function lum(h){const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const onColor=h=>ratio(h,'#111111')>=ratio(h,'#ffffff')?'#111111':'#ffffff';
+const cur=()=>S.colors||MOODS[S.mood].p[S.pal];
+const fontsNow=()=>[S.hf||MOODS[S.mood].f[0],S.bf||MOODS[S.mood].f[1]];
+function ideaNow(){const own=S.own.trim();if(own)return {k:null,name:own,desc:own,f:null};const v=ID[S.lang][S.idea.k][S.lvl];return {k:S.idea.k,name:v[0],desc:v[1],f:v[2]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function pickIdea(){const keys=S.ints.length?S.ints:Object.keys(INT);let k,n=0;do{k=rnd(keys);n++}while(k===S.idea.k&&keys.length>1&&n<10);S.idea={k}}
+
+function staticText(){
+  document.documentElement.lang=S.lang==='kk'?'kk':S.lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{const v=t()[el.dataset.t];if(typeof v==='string')el.textContent=v});
+  document.querySelectorAll('[data-tp]').forEach(el=>el.placeholder=t()[el.dataset.tp]);
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===S.lang));
+  $('lock').textContent=t().lock;$('lock').setAttribute('aria-pressed',S.locked);
+  $('steps').innerHTML=t().steps.map(s=>`<li><span>${s}</span></li>`).join('');
+  $('followups').innerHTML=t().fps.map((s,i)=>`<div><span>${s}</span><button class="rb sm" data-fp="${i}">${t().copyS}</button></div>`).join('');
+  $('opts').innerHTML=t().optsL.map((s,i)=>`<label><input type="checkbox" data-o="${i}" ${S.opts[i]?'checked':''}>${s}</label>`).join('');
+  $('mins').innerHTML=[15,30,45].map(m=>`<button class="rb sm" data-min="${m}" aria-pressed="${S.mins===m}">${m} ${t().min}</button>`).join('');
+  fontLists();
+  $('tStart').textContent=run?t().tPause:t().tStart;
+}
+function fontLists(){const [h,b]=fontsNow(),L=t();
+  const card=(x,cur,attr,body)=>`<button class="fo${x==='Press Start 2P'?' ps':''}" ${attr}="${x}" aria-pressed="${x===cur}" style="font-family:'${x}',sans-serif"><span class="n"${body?' style="font-size:16px"':''}>${x}</span><span class="x">${body?L.sampleB:L.sampleH}</span></button>`;
+  $('fHead').innerHTML=FONTS.map(x=>card(x,h,'data-fh',0)).join('');$('fBody').innerHTML=FONTS.map(x=>card(x,b,'data-fb',1)).join('')}
+function chips(){
+  $('interests').innerHTML=Object.entries(INT).map(([k,v])=>`<button class="chip" data-i="${k}" aria-pressed="${S.ints.includes(k)}">${v[li()]}</button>`).join('');
+  $('levels').innerHTML=LV.map((v,i)=>`<button class="chip" data-l="${i}" aria-pressed="${S.lvl===i}">${v[li()]}</button>`).join('');
+  $('moods').innerHTML=Object.entries(MOODS).map(([k,v])=>`<button class="chip" data-m="${k}" aria-pressed="${S.mood===k}">${v.n[li()]}</button>`).join('');
+}
+function render(){
+  const p=cur(),[bg,surf,pri,acc,ink]=p,[hf,bf]=fontsNow(),I=ideaNow(),L=t(),m=MOODS[S.mood];
+  const sc=$('screen').style,set=(a,b)=>sc.setProperty(a,b);
+  set('--a-bg',bg);set('--a-surf',surf);set('--a-pri',pri);set('--a-acc',acc);set('--a-ink',ink);set('--a-priInk',onColor(pri));set('--a-accInk',onColor(acc));
+  $('screen').dataset.st=S.mood;$('moodDesc').textContent='✦ '+m.d[li()];
+  set('--a-head',`"${hf}",sans-serif`);set('--a-body',`"${bf}",sans-serif`);set('--a-hsize',(hf==='Press Start 2P'?11:m.s+4)+'px');
+  $('mTag').textContent=I.k?INT[I.k][li()]:'★';$('mName').textContent=I.name;$('mDesc').textContent=I.f?I.desc:'';$('mCta').textContent=L.cta;
+  const feats=I.f||[L.P.own];
+  $('mCards').innerHTML=(I.f||['…','…','…']).map(f=>`<div class="ac"><i></i><span>${esc(f)}</span></div>`).join('');
+  $('idea').innerHTML=`<span class="badge">${I.k?esc(INT[I.k][li()]):'★'} · ${LV[S.lvl][li()]}</span><h3>${esc(I.name)}</h3>${I.f?`<p style="margin:0">${esc(I.desc)}</p><ul>${I.f.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:`<p style="margin:0;color:var(--mute)">${esc(L.P.own)}</p>`}`;
+  $('swatches').innerHTML=p.map((c,i)=>`<div class="sw"><label style="background:${c}" title="${L.names[i]}"><input type="color" value="${c}" data-ci="${i}" aria-label="${L.names[i]}"></label><span class="nm">${L.names[i]}</span><button class="hex" data-c="${c}">${c.toUpperCase()}</button></div>`).join('');
+  const cks=[[ink,bg],[ink,surf],[onColor(pri),pri]];
+  $('checks').innerHTML=cks.map(([a,b],i)=>{const r=ratio(a,b),ok=r>=4.5;return `<div class="ck"><span>${L.ck[i]}</span><b class="${ok?'ok':'bad'}">${r.toFixed(1)} · ${ok?L.good:L.badT}</b></div>`}).join('');
+  const P=L.P,on=S.opts;
+  const req=P.o.filter((_,i)=>on[i]&&i!==5);if(on[5])req.push(P.o[5]);else req.push(P.only);
+  $('promptText').value=[P.make(I.name),'',I.f?`${P.what} ${I.desc}`:'',I.f?'':'',P.feat,...(I.f?I.f.map((f,i)=>`${i+1}. ${f}`):[P.own]),'',P.design(m.n[li()]),`${P.style} ${m.d[li()]}.`,P.cols,...p.map((c,i)=>`- ${P.cn[i]} ${c}`),P.fonts(hf,bf),'',P.req,...req.map(r=>`- ${r};`)].filter((x,i,a)=>!(x===''&&a[i-1]==='')).join('\n').replace(/;$/,'.');
+  renderFavs();save();
+}
+function renderFavs(){
+  const L=t();
+  $('favs').innerHTML=S.favs.length?S.favs.map((f,i)=>{const name=f.own||ID[S.lang][f.k][f.lvl][0];return `<div class="fav"><i style="background:linear-gradient(90deg,${f.c[2]} 50%,${f.c[3]} 50%)"></i><span>${esc(name)}</span><button class="rb sm go" data-fo="${i}">${L.open}</button><button class="rb sm" data-fd="${i}" aria-label="${L.del}">×</button></div>`}).join(''):`<p class="empty">${L.favEmpty}</p>`;
+}
+const all=()=>{staticText();chips();render();if(typeof renderClub==='function')renderClub()};
+
+function copy(text,el,ok){const fail=()=>{el.textContent=t().copyFail;if(el.id==='toast')$('promptText').select()};try{navigator.clipboard.writeText(text).then(()=>{el.textContent=ok},fail)}catch(e){fail()}}
+const flash=(el,msg)=>{el.textContent=msg;clearTimeout(el._t);el._t=setTimeout(()=>el.textContent='',3000)};
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.lang){S.lang=d.lang;all();return}
+  if(d.i){const k=d.i,ix=S.ints.indexOf(k);ix>-1?S.ints.splice(ix,1):S.ints.push(k);if(!S.locked&&S.ints.length&&!S.ints.includes(S.idea.k))pickIdea();chips();render();return}
+  if(d.l){S.lvl=+d.l;chips();render();return}
+  if(d.m){S.mood=d.m;S.pal=0;S.colors=null;S.hf=S.bf=null;staticText();chips();render();return}
+  if(d.c){copy(d.c,$('swToast'),t().copied+d.c);return}
+  if(d.fp){copy(t().fps[+d.fp],$('fpToast'),t().copyOk);return}
+  if(d.fo){const f=S.favs[+d.fo];Object.assign(S,{idea:{k:f.k},lvl:f.lvl,mood:f.mood,pal:f.pal,colors:f.c.slice(),hf:f.hf,bf:f.bf,own:f.own||''});$('own').value=S.own;all();$('start').scrollIntoView({behavior:'smooth'});return}
+  if(d.fd){S.favs.splice(+d.fd,1);render();return}
+  if(d.fh){S.hf=d.fh;fontLists();render();return}
+  if(d.fb){S.bf=d.fb;fontLists();render();return}
+  if(d.min){S.mins=+d.min;resetT();staticText();return}
+  switch(b.id){
+    case 'goStart':$('start').scrollIntoView({behavior:'smooth'});break;
+    case 'goRandom':case 'random':{const ks=Object.keys(INT);if(!S.locked){S.ints=[rnd(ks)];S.lvl=Math.floor(Math.random()*3);S.idea={k:S.ints[0]};S.own='';$('own').value=''}S.mood=rnd(Object.keys(MOODS));S.pal=Math.floor(Math.random()*3);S.colors=null;S.hf=S.bf=null;all();if(b.id==='goRandom')$('start').scrollIntoView({behavior:'smooth'});break}
+    case 'newIdea':if(S.locked){flash($('ideaToast'),t().locked);break}S.own='';$('own').value='';pickIdea();render();break;
+    case 'newPal':S.pal=(S.pal+1)%3;S.colors=null;render();break;
+    case 'fav':S.favs.unshift({k:S.idea.k,lvl:S.lvl,mood:S.mood,pal:S.pal,c:cur().slice(),hf:S.hf,bf:S.bf,own:S.own.trim()});S.favs=S.favs.slice(0,20);render();flash($('ideaToast'),t().saved);break;
+    case 'lock':S.locked=!S.locked;b.setAttribute('aria-pressed',S.locked);flash($('ideaToast'),S.locked?t().locked:t().unlocked);save();break;
+    case 'copy':copy($('promptText').value,$('toast'),t().copyOk);break;
+    case 'tStart':run?pauseT():startT();break;
+    case 'tReset':resetT();break;
+  }
+});
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.ci){S.colors=cur().slice();S.colors[+el.dataset.ci]=el.value;const p=S.colors;const sc=$('screen').style;['--a-bg','--a-surf','--a-pri','--a-acc','--a-ink'].forEach((v,i)=>sc.setProperty(v,p[i]));el.parentElement.style.background=el.value;clearTimeout(el._t);el._t=setTimeout(render,250);return}
+  if(el.id==='own'){S.own=el.value;render();return}
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.o){S.opts[+el.dataset.o]=el.checked?1:0;render()}
+  if(el.id==='fHead'){S.hf=el.value;render()}
+  if(el.id==='fBody'){S.bf=el.value;render()}
+});
+
+/* timer */
+let run=null,left=0,endAt=0;
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+function resetT(){pauseT();left=S.mins*60;$('clock').textContent=fmt(left);$('tToast').textContent=''}
+function startT(){if(left<=0)left=S.mins*60;endAt=Date.now()+left*1000;run=setInterval(tick,250);$('tStart').textContent=t().tPause}
+function pauseT(){clearInterval(run);run=null;$('tStart').textContent=t().tStart}
+function tick(){left=Math.max(0,Math.round((endAt-Date.now())/1000));$('clock').textContent=fmt(left);if(!left){pauseT();$('tToast').textContent=t().tDone}}
+
+/* glyph rain */
+const cv=$('rain'),cx=cv.getContext('2d'),G='VIBECODE01アイウエオカキクケコサシスセソ<>{}/=;ӘІҢҒҮҰҚӨҺәіңғүұқөһЖЗЛ✦',CL=['#3dff7a','#3dff7a','#3dff7a','#3dff7a','#3d4dff','#3d4dff'];
+let cols=[],W=0,H=0;const FS=16;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cols=Array.from({length:Math.ceil(W/FS)},()=>({y:Math.random()*H/FS,c:rnd(CL),sp:.25+Math.random()*.6}));cx.fillStyle='#07081a';cx.fillRect(0,0,W,H);if(still)for(let i=0;i<40;i++)drawRain()}
+function drawRain(){cx.fillStyle='rgba(7,8,26,.12)';cx.fillRect(0,0,W,H);cx.font=`700 ${FS-2}px "JetBrains Mono",monospace`;cols.forEach((c,i)=>{cx.fillStyle=Math.random()<.04?'#ffffff':c.c;cx.fillText(G[Math.floor(Math.random()*G.length)],i*FS,c.y*FS);c.y+=c.sp;if(c.y*FS>H&&Math.random()>.97){c.y=0;c.c=rnd(CL)}})}
+const ro=new ResizeObserver(size);ro.observe(cv);
+let last=0;function loop(ts){if(ts-last>50){drawRain();last=ts}requestAnimationFrame(loop)}
+if(!still)requestAnimationFrame(loop);
+
+
+/* club */
+Object.assign(T.en,{navStarter:'Starter',navClub:'Club',clubTitle:'Club desk',clubNote:"Everything here is saved only on this device. Run the club from the club head's phone or laptop and show it on the screen at meetings.",
+wMembers:'Members',memPh:'Name or nickname',add:'Add',memEmpty:'No members yet.',wSched:'Meetings',topicPh:'Topic',nextM:'Next meeting',schedEmpty:'No meetings planned.',
+today:'today',tomorrow:'tomorrow',inDays:n=>`in ${n} days`,wAtt:'Attendance',attPick:'Meeting',attNone:'Add members and a meeting first.',attCount:(a,b)=>`${a} of ${b} came`,
+wGal:'Project gallery',projPh:'Project name',linkPh:'Link (https://…)',useIdea:'Use current idea',galEmpty:'No projects yet.',openL:'Open',noAuthor:'—',
+wRank:'Leaderboard',rankRule:'Points: meeting +1, project +5, like +1, plus your bonus.',pts:'pts',rankEmpty:'Add members to see the leaderboard.',
+wData:'Backup',dataH:'Copy the club data to move it to another device, then paste it there.',copyData:'Copy data',pasteData:'Load data',pastePh:'Paste copied data here',loaded:'Data loaded.',badData:"This doesn't look like club data.",dataOk:'Club data copied.'});
+Object.assign(T.ru,{navStarter:'Стартер',navClub:'Клуб',clubTitle:'Пульт клуба',clubNote:'Всё здесь сохраняется только на этом устройстве. Веди клуб с телефона или ноутбука главы клуба и показывай на экране на встречах.',
+wMembers:'Участницы',memPh:'Имя или ник',add:'Добавить',memEmpty:'Пока никого нет.',wSched:'Расписание встреч',topicPh:'Тема',nextM:'Следующая встреча',schedEmpty:'Встреч пока нет.',
+today:'сегодня',tomorrow:'завтра',inDays:n=>`через ${n} дн.`,wAtt:'Посещаемость',attPick:'Встреча',attNone:'Сначала добавь участниц и встречу.',attCount:(a,b)=>`Пришли ${a} из ${b}`,
+wGal:'Галерея проектов',projPh:'Название проекта',linkPh:'Ссылка (https://…)',useIdea:'Взять текущую идею',galEmpty:'Проектов пока нет.',openL:'Открыть',noAuthor:'—',
+wRank:'Рейтинг',rankRule:'Баллы: встреча +1, проект +5, лайк +1, плюс твой бонус.',pts:'б.',rankEmpty:'Добавь участниц, чтобы увидеть рейтинг.',
+wData:'Резервная копия',dataH:'Скопируй данные клуба, чтобы перенести их на другое устройство, и вставь их там.',copyData:'Скопировать данные',pasteData:'Загрузить данные',pastePh:'Вставь скопированные данные сюда',loaded:'Данные загружены.',badData:'Это не похоже на данные клуба.',dataOk:'Данные клуба скопированы.'});
+Object.assign(T.kk,{navStarter:'Стартер',navClub:'Клуб',clubTitle:'Клуб пульті',clubNote:'Мұндағының бәрі тек осы құрылғыда сақталады. Клубты басшының телефонынан не ноутбугінен жүргізіп, кездесулерде экранға көрсет.',
+wMembers:'Қатысушылар',memPh:'Аты немесе лақап аты',add:'Қосу',memEmpty:'Әзірге ешкім жоқ.',wSched:'Кездесулер кестесі',topicPh:'Тақырып',nextM:'Келесі кездесу',schedEmpty:'Әзірге кездесу жоқ.',
+today:'бүгін',tomorrow:'ертең',inDays:n=>`${n} күннен кейін`,wAtt:'Қатысу',attPick:'Кездесу',attNone:'Алдымен қатысушылар мен кездесу қос.',attCount:(a,b)=>`${b} адамнан ${a} келді`,
+wGal:'Жобалар галереясы',projPh:'Жоба атауы',linkPh:'Сілтеме (https://…)',useIdea:'Қазіргі идеяны алу',galEmpty:'Әзірге жоба жоқ.',openL:'Ашу',noAuthor:'—',
+wRank:'Рейтинг',rankRule:'Ұпай: кездесу +1, жоба +5, лайк +1, және сенің бонусың.',pts:'ұпай',rankEmpty:'Рейтингті көру үшін қатысушылар қос.',
+wData:'Сақтық көшірме',dataH:'Клуб деректерін басқа құрылғыға көшіру үшін көшіріп, сол жерге қой.',copyData:'Деректерді көшіру',pasteData:'Деректерді жүктеу',pastePh:'Көшірілген деректерді осында қой',loaded:'Деректер жүктелді.',badData:'Бұл клуб деректеріне ұқсамайды.',dataOk:'Клуб деректері көшірілді.'});
+const CK='vibeClub1';
+let C={members:[],meets:[],projects:[],sel:null};
+try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&Array.isArray(c.members))C=Object.assign(C,c)}catch(e){}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const saveC=()=>{try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}};
+const LOC={en:'en-GB',ru:'ru-RU',kk:'kk-KZ'};
+const dayDiff=d=>{const a=new Date(d+'T00:00'),n=new Date();n.setHours(0,0,0,0);return Math.round((a-n)/864e5)};
+const MON={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],ru:['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'],kk:['қаң','ақп','нау','сәу','мам','мау','шіл','там','қыр','қаз','қар','жел']};
+const WD={en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],ru:['вс','пн','вт','ср','чт','пт','сб'],kk:['жс','дс','сс','ср','бс','жм','сб']};
+const fmtD=m=>{const d=new Date(m.date+'T00:00');const s=isNaN(d)?m.date:`${WD[S.lang][d.getDay()]}, ${d.getDate()} ${MON[S.lang][d.getMonth()]}`;return s+(m.time?' · '+m.time:'')};
+const nameOf=id=>{const m=C.members.find(x=>x.id===id);return m?m.name:t().noAuthor};
+function points(m){const att=C.meets.filter(x=>(x.att||[]).includes(m.id)).length,pr=C.projects.filter(p=>p.author===m.id);return att+pr.length*5+pr.reduce((s,p)=>s+(p.likes||0),0)+(m.bonus||0)}
+function renderClub(){
+  const L=t();
+  $('kMembers').innerHTML=C.members.length?C.members.map(m=>`<div class="item"><span>${esc(m.name)}</span><button class="rb sm" data-kdm="${m.id}" aria-label="${L.del}">×</button></div>`).join(''):`<p class="empty">${L.memEmpty}</p>`;
+  const meets=C.meets.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const nx=meets.find(m=>dayDiff(m.date)>=0);
+  $('kMeets').innerHTML=meets.length?meets.map(m=>{const d=dayDiff(m.date),when=d===0?L.today:d===1?L.tomorrow:d>1?L.inDays(d):'';return `<div class="item ${m===nx?'next':d<0?'past':''}"><span>${m===nx?`<small>${L.nextM} · ${when}</small>`:when?`<small>${when}</small>`:''}${esc(fmtD(m))}${m.topic?` — ${esc(m.topic)}`:''}</span><button class="rb sm" data-kds="${m.id}" aria-label="${L.del}">×</button></div>`}).join(''):`<p class="empty">${L.schedEmpty}</p>`;
+  if(!C.sel||!C.meets.find(m=>m.id===C.sel))C.sel=(nx||meets[meets.length-1]||{}).id||null;
+  $('kMeetSel').innerHTML=meets.map(m=>`<option value="${m.id}" ${m.id===C.sel?'selected':''}>${esc(fmtD(m))}${m.topic?' — '+esc(m.topic):''}</option>`).join('');
+  const sm=C.meets.find(m=>m.id===C.sel);
+  if(!sm||!C.members.length){$('kAtt').innerHTML=`<p class="empty">${L.attNone}</p>`;$('kAttCount').textContent=''}
+  else{sm.att=sm.att||[];$('kAtt').innerHTML=C.members.map(m=>`<label><input type="checkbox" data-katt="${m.id}" ${sm.att.includes(m.id)?'checked':''}>${esc(m.name)}</label>`).join('');$('kAttCount').textContent=L.attCount(sm.att.filter(id=>C.members.some(m=>m.id===id)).length,C.members.length)}
+  $('kPAuthor').innerHTML=`<option value="">${L.noAuthor}</option>`+C.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  $('kGal').innerHTML=C.projects.length?C.projects.map(p=>`<div class="pc"><div class="sw3">${(p.c||[]).map(c=>`<span style="background:${/^#[0-9a-f]{6}$/i.test(c)?c:'#333'}"></span>`).join('')}</div><div class="pb"><b>${esc(p.name)}</b><small>${esc(nameOf(p.author))}</small></div><div class="pa"><button class="rb sm pk" data-klike="${p.id}">♥ ${p.likes||0}</button>${/^https:\/\//.test(p.link||'')?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${L.openL} ↗</a>`:''}<button class="rb sm" data-kdp="${p.id}" aria-label="${L.del}" style="margin-left:auto">×</button></div></div>`).join(''):`<p class="empty">${L.galEmpty}</p>`;
+  const rk=C.members.map(m=>({m,p:points(m)})).sort((a,b)=>b.p-a.p);
+  $('kRank').innerHTML=rk.length?rk.map((r,i)=>`<div class="rk"><span class="pl">${i+1}</span><span>${esc(r.m.name)}</span><span class="pt">${r.p} ${L.pts}</span><span class="bb"><button class="rb sm" data-kb="${r.m.id}" data-v="-1" aria-label="-1">−</button><button class="rb sm go" data-kb="${r.m.id}" data-v="1" aria-label="+1">+</button></span></div>`).join(''):`<p class="empty">${L.rankEmpty}</p>`;
+  saveC();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset,L=t();
+  if(d.kdm){C.members=C.members.filter(m=>m.id!==d.kdm);renderClub();return}
+  if(d.kds){C.meets=C.meets.filter(m=>m.id!==d.kds);renderClub();return}
+  if(d.kdp){C.projects=C.projects.filter(p=>p.id!==d.kdp);renderClub();return}
+  if(d.klike){const p=C.projects.find(x=>x.id===d.klike);if(p){p.likes=(p.likes||0)+1;renderClub()}return}
+  if(d.kb){const m=C.members.find(x=>x.id===d.kb);if(m){m.bonus=(m.bonus||0)+(+d.v);renderClub()}return}
+  switch(b.id){
+    case 'kAddM':{const v=$('kName').value.trim();if(v){C.members.push({id:uid(),name:v,bonus:0});$('kName').value='';renderClub()}break}
+    case 'kAddS':{const dt=$('kDate').value;if(dt){C.meets.push({id:uid(),date:dt,time:$('kTime').value,topic:$('kTopic').value.trim(),att:[]});$('kTopic').value='';renderClub()}else $('kDate').focus();break}
+    case 'kAddP':{const n=$('kPName').value.trim();if(n){C.projects.unshift({id:uid(),name:n,link:$('kPLink').value.trim(),author:$('kPAuthor').value,likes:0,c:cur().slice()});$('kPName').value='';$('kPLink').value='';renderClub()}else $('kPName').focus();break}
+    case 'kUseIdea':$('kPName').value=ideaNow().name;break;
+    case 'kCopy':copy(JSON.stringify({vibeClub:1,members:C.members,meets:C.meets,projects:C.projects}),$('kToast'),L.dataOk);break;
+    case 'kLoad':{try{const o=JSON.parse($('kPaste').value);if(!o||o.vibeClub!==1||!Array.isArray(o.members)||!Array.isArray(o.meets)||!Array.isArray(o.projects))throw 0;
+      const str=v=>String(v==null?'':v).slice(0,300);
+      C.members=o.members.map(m=>({id:str(m.id),name:str(m.name),bonus:+m.bonus||0}));
+      C.meets=o.meets.filter(m=>/^\d{4}-\d{2}-\d{2}$/.test(m.date)).map(m=>({id:str(m.id),date:m.date,time:/^\d{2}:\d{2}$/.test(m.time)?m.time:'',topic:str(m.topic),att:Array.isArray(m.att)?m.att.map(str):[]}));
+      C.projects=o.projects.map(p=>({id:str(p.id),name:str(p.name),link:str(p.link),author:str(p.author),likes:+p.likes||0,c:Array.isArray(p.c)?p.c.slice(0,5).map(str):[]}));
+      C.sel=null;$('kPaste').value='';renderClub();flash($('kToast'),L.loaded)}catch(err){flash($('kToast'),L.badData)}break}
+  }
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.katt){const sm=C.meets.find(m=>m.id===C.sel);if(!sm)return;sm.att=sm.att||[];const id=el.dataset.katt;if(el.checked){if(!sm.att.includes(id))sm.att.push(id)}else sm.att=sm.att.filter(x=>x!==id);renderClub()}
+  if(el.id==='kMeetSel'){C.sel=el.value;renderClub()}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m={kName:'kAddM',kTopic:'kAddS',kPName:'kAddP'}[e.target.id];if(m){e.preventDefault();$(m).click()}});
+
+/* load */
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){for(const k of ['lang','ints','lvl','mood','pal','colors','hf','bf','idea','own','locked','opts','favs','mins'])if(s[k]!==undefined)S[k]=s[k];if(!MOODS[S.mood])S.mood='y2k';if(!INT[S.idea.k])S.idea={k:'music'};S.ints=S.ints.filter(k=>INT[k])}else{const nl=(navigator.language||'').slice(0,2);if(nl==='en'||nl==='kk')S.lang=nl}}catch(e){}
+$('own').value=S.own;try{$('kDate').value=new Date(Date.now()+864e5*((9-new Date().getDay())%7||7)).toISOString().slice(0,10)}catch(e){}left=S.mins*60;$('clock').textContent=fmt(left);
+all();
+}
+</script>
+</body>
+</html>
